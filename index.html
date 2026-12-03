@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f2044"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'">
+<html lang="ko"><head><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f2044"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><script src="sdsync.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'">
 <title>상담 도구함</title>
 <style>
 *{box-sizing:border-box}
@@ -266,6 +266,12 @@ window.addEventListener('pageshow',apply);
 <label>이름 · 직함</label><input id="mNm" placeholder="예) 홍길동 팀장"><label>한 줄 소개</label><input id="mRl" placeholder="예) 굿리치 · 보험 컨설턴트  (· 앞부분이 소속으로 표시됩니다)">
 <label>약력 (아이콘 · 굵은 글 · 작은 글)</label><div id="mBio"></div><button class="sbtn" id="mAdd">+ 약력 추가</button>
 <div id="dvBox" style="display:none;margin-top:14px;padding:12px;border:1px solid var(--cardb);border-radius:10px"><b style="font-size:14px">고객 명단·기록 저장 위치</b><div id="dvSt" style="font-size:13px;color:var(--sub);margin:4px 0 8px"></div><div class="dvb" style="display:flex;flex-wrap:wrap;gap:6px"><button class="sbtn" data-dv="onedrive">원드라이브</button><button class="sbtn" data-dv="google">구글드라이브</button><button class="sbtn" data-dv="both">둘 다</button><button class="sbtn" data-dv="local">이 PC에만</button></div></div>
+<div id="phBox" style="display:none;margin-top:14px;padding:12px;border:1px solid var(--cardb);border-radius:10px"><b style="font-size:14px">휴대폰 어플 연동</b><div id="phSt" style="font-size:13px;color:var(--sub);margin:4px 0 8px;line-height:1.6"></div>
+<label style="margin-top:0">GitHub 열쇠 (토큰)</label><input id="phTok" type="password" autocomplete="off" placeholder="GitHub에서 복사한 열쇠를 붙여넣기 (저장 후 다시 보이지 않음)">
+<label>휴대폰 암호 (10자 이상)</label><input id="phPw" type="password" autocomplete="new-password" placeholder="휴대폰 어플에서 입력할 암호">
+<label>휴대폰 암호 확인</label><input id="phPw2" type="password" autocomplete="new-password" placeholder="한 번 더 입력">
+<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="sbtn pr" id="phSave" type="button">연동 저장</button><button class="sbtn" id="phNow" type="button">지금 보내기</button><button class="sbtn dg" id="phOff" type="button">연동 끊기</button></div>
+<div style="font-size:12px;color:var(--sub);margin-top:6px;line-height:1.6">고객 정보는 이 암호로 잠근 뒤에만 올라갑니다. 암호를 잊으면 휴대폰에서 열 수 없으니 따로 적어 두세요. 두 컴퓨터 모두 같은 설정을 씁니다(원드라이브에 저장).</div></div>
 <div id="msBox" style="display:none;margin-top:14px;padding:12px;border:1px solid var(--cardb);border-radius:10px"><b style="font-size:14px">원드라이브 자동 동기화</b><div id="msSt" style="font-size:13px;color:var(--sub);margin:4px 0 8px"></div><label style="margin-top:0">연결 코드 (클라이언트 ID)</label><input id="msCid" placeholder="설치 안내서 2단계에서 복사한 값"><div style="margin-top:8px;display:flex;gap:6px"><button class="sbtn pr" id="msLogin">원드라이브 로그인</button><button class="sbtn" id="msOff">연결 끊기</button></div></div>
 <label>연락처</label><input id="mTel" placeholder="예) 010-0000-0000"><label>문구</label><input id="mQt" placeholder="예) 고객의 내일을 함께 지키겠습니다">
 <label>휴대폰에서 쓸 내 도구함 링크 (claude.ai)</label><div style="display:flex;gap:6px;align-items:center"><input id="mLink" placeholder="claude.ai 상담 도구함 주소" style="flex:1;margin:0"><button class="sbtn" id="mLinkC" type="button" style="white-space:nowrap">복사</button></div><div id="mLinkH" style="font-size:12px;color:var(--sub);margin-top:5px;line-height:1.6"></div>
@@ -1286,12 +1292,27 @@ deco();
 // 메뉴 편집 등으로 카드 순서가 바뀌어도 [도구 추가]는 항상 맨 뒤, 추가한 도구 카드는 항상 꾸밈 유지
 try{var gq=document.querySelector('.g'),pend=false;new MutationObserver(function(){if(pend)return;pend=true;Promise.resolve().then(function(){pend=false;deco();});}).observe(gq,{childList:true});}catch(e){}
 })();
-</script><script>(function(){if(window.nohuApp)return;var F={"pt": "present.html", "nohu": "nohu.html", "med": "medical.html", "rn": "renewal.html", "br": "byeongryeok.html", "tf": "taxfree.html", "ih": "inherit.html", "sv": "savings.html", "gs": "gsim.html", "yk": "yakgwan.html"};function go(){
+</script><script>(function(){var A=window.nohuApp;if(!A||!A.phoneSyncGet)return;var $=function(i){return document.getElementById(i);};
+function kst(v){if(!v)return '';var d=new Date(v);return isNaN(d)?'':d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function show(){A.phoneSyncGet().then(function(o){$('phBox').style.display='block';var t=[];
+ t.push(o.hasToken&&o.hasPass?'<b style="color:var(--good,#2fa37a)">연동 켜짐</b> · 저장소 '+o.repo:'<b>연동 꺼짐</b> — GitHub 열쇠와 휴대폰 암호를 넣고 저장하세요.');
+ if(o.lastAt)t.push('마지막으로 보낸 시각: '+kst(o.lastAt));
+ if(o.status&&o.status!=='ok')t.push('<span style="color:var(--bad,#e05252)">문제: '+String(o.status).replace(/[<&]/g,'')+'</span>');
+ $('phSt').innerHTML=t.join('<br>');$('phTok').placeholder=o.hasToken?'저장되어 있음 (바꿀 때만 붙여넣기)':'GitHub에서 복사한 열쇠를 붙여넣기 (저장 후 다시 보이지 않음)';$('phPw').placeholder=o.hasPass?'저장되어 있음 (바꿀 때만 입력)':'휴대폰 어플에서 입력할 암호';}).catch(function(){});}
+function msg(t,bad){$('phSt').innerHTML='<span style="color:'+(bad?'var(--bad,#e05252)':'var(--sub)')+'">'+t+'</span>';}
+$('phSave').onclick=function(){var tok=$('phTok').value.trim(),p1=$('phPw').value,p2=$('phPw2').value;
+ if(p1||p2){if(p1!==p2){msg('휴대폰 암호 두 칸이 서로 다릅니다.',1);return;}if(p1.length<10){msg('휴대폰 암호는 10자 이상으로 정해 주세요.',1);return;}}
+ msg('저장하고 GitHub 연결을 확인하는 중…');A.phoneSyncSet({token:tok||undefined,pass:p1||undefined}).then(function(r){if(!r.ok){msg(r.error||'저장하지 못했습니다.',1);return;}$('phTok').value=$('phPw').value=$('phPw2').value='';msg('저장했습니다. 몇 초 뒤 휴대폰으로 보냅니다.');setTimeout(show,9000);});};
+$('phNow').onclick=function(){msg('보내는 중… (처음에는 1분쯤 걸릴 수 있습니다)');A.phoneSyncNow().then(function(r){if(r.ok)msg('보냈습니다. 1~2분 뒤 휴대폰 어플에서 새로 고침하세요.');else msg('보내지 못했습니다: '+String(r.status||'').replace(/[<&]/g,''),1);setTimeout(show,3000);});};
+$('phOff').onclick=function(){A.phoneSyncSet({off:true}).then(function(){msg('연동을 끊었습니다. 이미 올라간 파일은 암호로 잠겨 있습니다.');setTimeout(show,1500);});};
+var mo=new MutationObserver(function(){var pm=$('pm');if(pm&&getComputedStyle(pm).display!=='none')show();});var pm=$('pm');if(pm)mo.observe(pm,{attributes:true,attributeFilter:['style','class']});show();})();</script>
+<script>(function(){if(window.nohuApp)return;var F={"pt": "present.html", "nohu": "nohu.html", "med": "medical.html", "rn": "renewal.html", "br": "byeongryeok.html", "tf": "taxfree.html", "ih": "inherit.html", "sv": "savings.html", "gs": "gsim.html", "yk": "yakgwan.html"};function go(){
  var W=document.querySelectorAll('.web-only .tmlist a'),P=document.querySelectorAll('.app-only .tmlist a');
  W.forEach(function(a,i){var b=P[i];if(b){a.setAttribute('href',b.getAttribute('href')||'index.html');}a.removeAttribute('target');});
  document.querySelectorAll('.web-only a.thome').forEach(function(a){a.setAttribute('href','index.html');a.removeAttribute('target');});
  document.querySelectorAll('a.c[data-k]').forEach(function(a){var f=F[a.getAttribute('data-k')];if(f){a.setAttribute('href',f);a.removeAttribute('target');}});
- document.querySelectorAll('a[href^="#"][target="_blank"]').forEach(function(a){if(/처음|홈/.test(a.textContent))a.setAttribute('href','index.html');a.removeAttribute('target');});}
+ document.querySelectorAll('a[href^="#"][target="_blank"]').forEach(function(a){if(/처음|홈/.test(a.textContent))a.setAttribute('href','index.html');a.removeAttribute('target');});
+ var g=document.querySelector('.g');if(g&&!document.getElementById('sdCli')){var a=document.createElement('a');a.id='sdCli';a.href='clients.html';a.innerHTML='<b>고객 현황 보기</b><span>PC에서 저장한 상담일지·고객 명단</span>';a.style.cssText='display:flex;flex-direction:column;gap:2px;margin:0 0 14px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#2f8a5f,#1f6b4a);color:#fff;text-decoration:none;font-size:17px;box-shadow:0 6px 18px rgba(0,0,0,.18)';a.lastChild.style.cssText='font-size:13px;opacity:.85;font-weight:400';g.parentNode.insertBefore(a,g);}}
  go();document.addEventListener('DOMContentLoaded',go);addEventListener('load',function(){go();setTimeout(go,600);});
  try{new MutationObserver(function(){clearTimeout(window.__fx);window.__fx=setTimeout(go,50);}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
  if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});})();</script></body></html>
