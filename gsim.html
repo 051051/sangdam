@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f2044"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<head><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f2044"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><script src="sdsync.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>글로벌 지수 투자 시뮬레이터</title>
@@ -1573,7 +1573,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  W.forEach(function(a,i){var b=P[i];if(b){a.setAttribute('href',b.getAttribute('href')||'index.html');}a.removeAttribute('target');});
  document.querySelectorAll('.web-only a.thome').forEach(function(a){a.setAttribute('href','index.html');a.removeAttribute('target');});
  document.querySelectorAll('a.c[data-k]').forEach(function(a){var f=F[a.getAttribute('data-k')];if(f){a.setAttribute('href',f);a.removeAttribute('target');}});
- document.querySelectorAll('a[href^="#"][target="_blank"]').forEach(function(a){if(/처음|홈/.test(a.textContent))a.setAttribute('href','index.html');a.removeAttribute('target');});}
+ document.querySelectorAll('a[href^="#"][target="_blank"]').forEach(function(a){if(/처음|홈/.test(a.textContent))a.setAttribute('href','index.html');a.removeAttribute('target');});
+ var g=document.querySelector('.g');if(g&&!document.getElementById('sdCli')){var a=document.createElement('a');a.id='sdCli';a.href='clients.html';a.innerHTML='<b>고객 현황 보기</b><span>PC에서 저장한 상담일지·고객 명단</span>';a.style.cssText='display:flex;flex-direction:column;gap:2px;margin:0 0 14px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#2f8a5f,#1f6b4a);color:#fff;text-decoration:none;font-size:17px;box-shadow:0 6px 18px rgba(0,0,0,.18)';a.lastChild.style.cssText='font-size:13px;opacity:.85;font-weight:400';g.parentNode.insertBefore(a,g);}}
  go();document.addEventListener('DOMContentLoaded',go);addEventListener('load',function(){go();setTimeout(go,600);});
  try{new MutationObserver(function(){clearTimeout(window.__fx);window.__fx=setTimeout(go,50);}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
  if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});})();</script></body>
