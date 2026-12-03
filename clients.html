@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>고객 현황</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f2044"><link rel="icon" href="icon-192.png">
+<script src="sdsync.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f9;--card:#fff;--ink:#16202e;--sub:#5f6b7c;--line:#e2e6ec;--ac:#1f3a5f;--bad:#c2413b;--good:#2f8a5f}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1320;--card:#162033;--ink:#e9eef5;--sub:#9aa7b8;--line:#263247;--ac:#8fb4ea;--bad:#ff7b72;--good:#5ccf98}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;padding:14px 14px 40px;max-width:720px;margin:auto}
+.top{display:flex;align-items:center;gap:10px;margin:2px 0 10px}.top a{color:var(--ac);text-decoration:none;font-weight:700;font-size:15px;padding:8px 0}.top h1{font-size:22px;margin:0;flex:1}
+.pf{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}.pf img{width:52px;height:52px;border-radius:50%;object-fit:cover}.pf b{display:block;font-size:17px}.pf span{color:var(--sub);font-size:13px}
+.u{color:var(--sub);font-size:13px;margin-bottom:10px}.k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.k div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.k b{display:block;font-size:22px;color:var(--ac)}.k span{font-size:12px;color:var(--sub)}
+input{width:100%;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);margin-bottom:12px}
+button{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:12px;padding:12px 16px;background:var(--ac);color:#fff;min-height:44px}button.g{background:transparent;color:var(--sub);border:1px solid var(--line)}
+h2{font-size:17px;margin:18px 0 8px}h3{font-size:15px;margin:14px 0 6px}h3 small{color:var(--sub);font-weight:400}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:0 14px}.c summary{display:flex;gap:10px;align-items:center;padding:13px 0;cursor:pointer;list-style:none}.c summary::-webkit-details-marker{display:none}.n{font-weight:800;font-size:17px}.d{color:var(--sub);font-size:13px;margin-left:auto;white-space:nowrap}.t{font-size:11.5px;background:#fbe3b4;color:#7a4b00;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.r{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.r b{color:var(--sub);font-weight:600;font-size:13px}.r span{overflow-wrap:anywhere}.r a{color:var(--ac)}
+.s{display:flex;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:6px}.s em{color:var(--sub);font-style:normal;font-size:13px;white-space:nowrap}
+.e{color:var(--sub);font-size:14px}.f{margin-top:22px;color:var(--sub);font-size:12px;line-height:1.6}.lock{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}.lock p{color:var(--sub);font-size:14px;margin:0 0 12px}.err{color:var(--bad);font-size:14px;min-height:20px;margin-bottom:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+</style></head><body>
+<div class="top"><a href="index.html">← 홈</a><h1>고객 현황</h1></div>
+<div id="lock" class="lock" style="display:none"><p>PC 상담도구함 설정의 <b>'휴대폰 어플 연동'</b>에서 정한 휴대폰 암호를 입력하세요. 이 휴대폰에서 한 번만 입력하면 됩니다.</p>
+<input id="pw" type="password" autocomplete="current-password" placeholder="휴대폰 암호"><div class="err" id="err"></div><button id="go" type="button">열기</button></div>
+<div id="main" style="display:none"><div id="pf"></div><div class="u" id="upd"></div><div class="k" id="kpi"></div>
+<input id="q" type="search" placeholder="이름·연락처로 찾기"><div id="list"></div>
+<div class="row"><button class="g" id="ref" type="button">새로 고침</button><button class="g" id="off" type="button">이 휴대폰에서 연동 해제</button></div>
+<div class="f">PC·노트북에서 저장한 내용이 1~2분 뒤 이곳에 반영됩니다. 보기 전용이며, 주민등록번호는 들어 있지 않습니다. 휴대폰 잠금(지문·PIN)을 꼭 켜 두세요.</div></div>
+<script>{
+const $=i=>document.getElementById(i);
+const hx=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const br=v=>hx(v).replace(/\r?\n/g,'<br>');
+const dd=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[1]+'.'+m[2]+'.'+m[3]:hx(v||'');};
+const tm=v=>{const d=new Date(v);return isNaN(d)?'':d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+function render(b){$('lock').style.display='none';$('main').style.display='block';
+ let p={};try{p=JSON.parse(b.profile||'{}')||{};}catch(e){}
+ $('pf').innerHTML=p.name?'<div class="pf">'+(b.photo&&/^data:image\//.test(b.photo)?'<img alt="" src="'+hx(b.photo)+'">':'')+'<div><b>'+hx(p.name)+'</b><span>'+hx(p.role||'')+(b.phone?' · '+hx(b.phone):'')+'</span></div></div>':'';
+ $('upd').textContent='휴대폰에 받은 시각 '+tm(localStorage.getItem('sd_sync_at'));
+ const J=b.journal||[],C=b.calc||[],DOC=b.docs||[],names=new Set();J.forEach(c=>names.add(c.name));C.forEach(x=>x[1].forEach(c=>names.add(c.name)));DOC.forEach(c=>names.add(c.name));
+ $('kpi').innerHTML='<div><b>'+names.size+'</b><span>전체 고객</span></div><div><b>'+J.length+'</b><span>상담일지</span></div><div><b>'+J.filter(c=>String(c.next||'').trim()).length+'</b><span>할 일 있음</span></div>';
+ const row=(k,v)=>v&&String(v).trim()?'<div class="r"><b>'+k+'</b><span>'+br(v)+'</span></div>':'';
+ const tel=v=>v?'<div class="r"><b>연락처</b><span><a href="tel:'+hx(String(v).replace(/[^0-9+]/g,''))+'">'+hx(v)+'</a></span></div>':'';
+ let h='<h2>상담일지</h2>'+(J.length?J.map(c=>'<details class="c" data-q="'+hx(c.name+' '+(c.tel||'')+' '+(c.job||''))+'"><summary><span class="n">'+hx(c.name)+'</span>'+(String(c.next||'').trim()?'<span class="t">할 일</span>':'')+'<span class="d">'+dd(c.date||c.savedAt)+'</span></summary>'+tel(c.tel)+row('통신사',c.carrier)+row('직업',c.job)+row('주소',c.addr)+row('상담 내용',c.body)+row('병력 메모',c.medNote)+row('다음 할 일',c.next)+'</details>').join(''):'<div class="e">아직 기록이 없습니다.</div>');
+ if(C.length)h+='<h2>계산기별 고객</h2>'+C.map(([n,L])=>'<h3>'+hx(n)+' <small>'+L.length+'명</small></h3>'+L.map(c=>'<div class="s" data-q="'+hx(c.name)+'"><span>'+hx(c.name)+'</span><em>'+dd(c.savedAt)+'</em></div>').join('')).join('');
+ if(DOC.length)h+='<h2>동의서·부속서류</h2>'+DOC.map(c=>'<div class="s" data-q="'+hx(c.name)+'"><span>'+hx(c.name)+'</span><em>'+dd(c.date)+'</em></div>').join('');
+ $('list').innerHTML=h;filt();}
+function filt(){const v=$('q').value.trim().toLowerCase();document.querySelectorAll('[data-q]').forEach(e=>{e.style.display=!v||e.getAttribute('data-q').toLowerCase().includes(v)?'':'none';});}
+const WHY={badpass:'암호가 맞지 않습니다. PC에서 정한 휴대폰 암호를 확인해 주세요.',nodata:'아직 PC에서 보낸 자료가 없습니다. PC 설정의 ‘지금 보내기’를 눌러 주세요.',offline:'인터넷에 연결되어 있지 않습니다.',net:'자료를 받지 못했습니다. 잠시 뒤 다시 해 주세요.'};
+async function load(pass){$('err').textContent='여는 중…';const r=await sdSync.pull(pass);
+ if(r.ok){render(r.data);return;} const old=sdSync.data();
+ if(old&&sdSync.has()&&(r.why==='offline'||r.why==='net')){render(old);$('upd').textContent+=' · 지금은 인터넷이 없어 마지막 내용을 보여 줍니다';return;}
+ $('main').style.display='none';$('lock').style.display='block';$('err').textContent=pass||sdSync.has()?(WHY[r.why]||''):'';}
+$('go').addEventListener('click',()=>{const v=$('pw').value;if(!v){$('err').textContent='암호를 입력해 주세요.';return;}load(v).then(()=>{$('pw').value='';});});
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click();});
+$('q').addEventListener('input',filt);
+$('ref').addEventListener('click',()=>load());
+$('off').addEventListener('click',()=>{sdSync.off();$('main').style.display='none';$('lock').style.display='block';$('err').textContent='이 휴대폰에서 연동을 해제했습니다.';});
+if(sdSync.has()){const old=sdSync.data();if(old)render(old);load();}else{$('lock').style.display='block';}
+}</script></body></html>
