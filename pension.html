@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>연금 최저보증 비교 계산기</title>
-<meta name="claude:search" content="생명보험사 연금보험 8개 상품의 최저보증 연금액을 같은 조건으로 계산해 비교하는 계산기입니다. 성별, 생년월일, 월 보험료, 납입기간, 연금개시나이를 넣으면 상품별 가입 가능 여부, 최저연금기준금액, 연간 연금액, 원금 회수 나이, 누적 수령액이 막대와 표로 나옵니다. 흑백 바탕에 민트색 결과 영역이 있는 깔끔한 화면이며, 문자로 보낼 요약을 복사할 수 있습니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23b8f5d0%22/%3E%3Crect x=%2222%22 y=%2255%22 width=%2214%22 height=%2225%22 fill=%22%230b0b0b%22/%3E%3Crect x=%2243%22 y=%2240%22 width=%2214%22 height=%2240%22 fill=%22%230b0b0b%22/%3E%3Crect x=%2264%22 y=%2222%22 width=%2214%22 height=%2258%22 fill=%22%231b9e5a%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#b8f5d0">
+<meta name="mobile-web-app-capable" content="yes">
 <script>(function(){var t=null;try{t=localStorage.getItem("sd_theme")}catch(e){}if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)})();</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mut:light-dark(#5b5b5b,#a8a8a8);--line:light-dark(#e3e3e3,#262626);--mint:light-dark(#b8f5d0,#123d27);--mintink:light-dark(#0b0b0b,#b8f5d0);--soft:light-dark(#f4f4f4,#161616)}
@@ -54,11 +56,11 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
   <div class="inp">
     <h1>연금 최저보증 비교</h1>
     <p>같은 조건으로 8개 상품의 약관상 최저보증 연금액을 계산합니다.</p>
-    <form class="f" id="frm">
+    <form class="f" id="frm" autocomplete="off">
       <label class="full">성함<input id="nm" type="text" autocomplete="off" placeholder="고객 성함" maxlength="20"></label>
       <label>성별<div class="seg" id="sex"><button type="button" data-v="m" aria-pressed="true">남성</button><button type="button" data-v="f" aria-pressed="false">여성</button></div></label>
-      <label>생년월일 (8자리)<input id="bd" type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="예: 19860820" value="19860820"></label>
-      <label>월 보험료 (만원)<input id="prem" type="number" inputmode="numeric" min="1" max="300" step="1" value="50"></label>
+      <label>생년월일 (8자리)<input id="bd" type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="예: 19860820"></label>
+      <label>월 보험료 (만원)<input id="prem" type="number" inputmode="numeric" min="1" max="300" step="1" placeholder="예: 50"></label>
       <label>납입기간<select id="n"></select></label>
       <label>연금개시나이 (보험나이)<input id="A" type="number" inputmode="numeric" min="30" max="85" value="65"></label>
       <label>누적 계산 기준 나이<input id="N" type="number" inputmode="numeric" min="60" max="110" value="100"></label>
@@ -97,6 +99,14 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .act{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
 .btn{min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
 .btn.o{background:transparent;color:var(--ink)}
+.btn.g{background:#1b9e5a;border-color:#1b9e5a;color:#fff}
+.imm{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.9);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.imm.on{display:flex}
+.imm img{max-width:100%;max-height:68vh;border-radius:10px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.imm .ib{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.imm .ib .btn{background:#fff;color:#0b0b0b;border-color:#fff}
+.imm .ib .btn.g{background:#1b9e5a;border-color:#1b9e5a;color:#fff}
+.imm p{color:#fff;font-size:14px;margin:0;text-align:center}
 #msg{font-size:14px;color:var(--mut);align-self:center}
 </style>
 <section class="res wrap">
@@ -104,11 +114,13 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
   <p class="sub" id="cond"></p>
   <div id="bars"></div>
   <div class="act">
+    <button class="btn g" id="imgb" type="button">이미지 보내기</button>
     <button class="btn" id="copy" type="button">문자용 요약 복사</button>
     <button class="btn o" id="reset" type="button">기본값으로</button>
     <span id="msg"></span>
   </div>
 </section>
+<div class="imm" id="imm" role="dialog" aria-modal="true" aria-label="요약 이미지"><img id="immg" alt="연금 비교 요약 이미지"><div class="ib"><button class="btn g" id="iShare" type="button">카톡 등으로 보내기</button><button class="btn" id="iSave" type="button">사진으로 저장</button><button class="btn" id="iClose" type="button">닫기</button></div><p id="imsg">이미지를 길게 눌러도 저장·공유할 수 있습니다.</p></div>
 
 <style>
 .det{padding:40px 0}
@@ -131,6 +143,22 @@ td.na{color:var(--mut);text-align:left;white-space:normal;min-width:14em}
 .note li{margin:6px 0}
 .note .src{margin-top:22px;font-size:14px;color:var(--mut)}
 </style>
+<style>
+.how{padding:8px 0 40px}
+.how h2{font-size:24px;margin-bottom:14px}
+.how ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:12px;list-style:none;padding:0;margin:0;counter-reset:s}
+.how li{border:1.5px solid var(--line);border-radius:12px;padding:16px;font-size:15px;counter-increment:s}
+.how li::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--mint);color:var(--mintink);font-weight:800;margin-bottom:8px}
+.how li b{display:block;margin-bottom:4px}
+</style>
+<section class="how wrap">
+  <h2>사용 안내</h2>
+  <ol>
+    <li><b>고객 조건 입력</b>성별·생년월일·월 보험료·납입기간·개시나이를 넣으면 바로 계산됩니다. 생년월일은 이 휴대폰에 저장되지 않습니다.</li>
+    <li><b>설계서로 최종 확인</b>여기 금액은 약관상 최저보증 예시입니다. 고객에게 안내할 숫자는 반드시 각 보험사 가입설계서로 확인하세요.</li>
+    <li><b>상담 후 초기화</b>다음 고객 상담 전 "기본값으로"를 누르면 성함·생년월일·보험료가 지워지고 성별(남성)·납입기간(10년납)·개시나이(65세)가 처음 값으로 돌아갑니다.</li>
+  </ol>
+</section>
 <section class="note">
   <div class="wrap">
     <h2>꼭 함께 안내할 점</h2>
@@ -138,6 +166,7 @@ td.na{color:var(--mut);text-align:left;white-space:normal;min-width:14em}
       <li>여기 금액은 펀드·공시이율 실적과 관계없이 약관이 보증하는 <b>최저</b> 연금액입니다. 실제 적립액이 더 크면 연금액도 커집니다.</li>
       <li>연금개시 전에 해지하면 이 보증은 적용되지 않습니다. 해약환급금은 납입원금보다 적을 수 있고, 변액상품은 원금 손실이 날 수 있습니다.</li>
       <li>최저연금기준금액은 보험사가 보험료 납입일 기준 일자로 계산합니다. 이 계산기는 월 단위로 근사하므로 실제 설계서와 수천~수만 원 차이가 날 수 있습니다.</li>
+      <li>가입 가능한 납입기간: iM 스타트·마스터·세이프PRO, KDB 2종은 5·7·10·12·15·20년납 / iM 트래블PRO는 5·7년납 / 삼성은 5·7·10·12·15·20·25·30년납 / IBK는 5·7년납과 10~30년납입니다.</li>
       <li>월 수령액은 연 수령액을 12로 나눈 금액입니다. 매월 나눠 받으면 각 보험사 산출방법서에 따라 실제 월 지급액이 조금 다를 수 있습니다.</li>
       <li>나이는 보험나이(계약일 기준 만 나이, 6개월 이상이면 +1) 기준입니다. 상령일이 지나면 결과가 바뀝니다.</li>
       <li>삼성은 적립형 기준이며 투자실적가산율은 0으로 봤습니다. iM 세이프PRO와 KDB 더!행복플러스UP은 금리연동형으로, 연금을 99세 계약해당일까지(100세연금) 지급합니다. 더!행복플러스UP은 기본형 기준입니다.</li>
@@ -185,13 +214,15 @@ const P=[
   pay:[[45,3.20,3.00],[50,3.20,3.00],[55,4.00,3.80],[60,5.00,4.80],[65,5.35,5.15],[70,5.50,5.30],[75,5.50,5.30],[80,5.50,5.30]],
   add:[[0,0],[20,15],[30,25],[40,30]],g:'전기간 5%'}
 ];
+const MINS={mst:'5·7년납 30만 · 10년납↑ 20만',stt:'5·7년납 20만 · 10년납↑ 10만',trv:'50만 (5·7년납)',saf:'5·7년납 50만 · 10·12년납 30만 · 15·20년납 20만',kdb:'10만',kdbu:'10만',ibk:'5·7년납 30만 · 10년납↑ 20만 (최대 300만)',ss:'10만'};
+const minNow=(p,n)=>p.ns.includes(n)?`월 ${p.minP(n)}만원`:'–';
 const $=id=>document.getElementById(id);
 const won=v=>Math.round(v).toLocaleString('ko-KR')+'원';
 const eok=v=>{v=Math.round(v/10000);const e=Math.floor(v/10000),m=v%10000;return (e?e+'억 ':'')+(m?m.toLocaleString('ko-KR')+'만':'')+'원'};
 const band=(t,k)=>{let r=t[0];for(const b of t)if(k>=b[0])r=b;return r};
 let sex='m';
 const allN=[...new Set(P.flatMap(p=>p.ns))].sort((a,b)=>a-b);
-$('n').innerHTML=allN.map(v=>`<option value="${v}"${v==10?' selected':''}>${v}년납</option>`).join('');
+{const cnt=v=>P.filter(p=>p.ns.includes(v)).length,opt=v=>`<option value="${v}"${v==10?' selected':''}>${v}년납 · ${cnt(v)}개 상품</option>`;const main=allN.filter(v=>cnt(v)>1),solo=allN.filter(v=>cnt(v)==1);$('n').innerHTML=main.map(opt).join('')+(solo.length?`<optgroup label="IBK만 가능">${solo.map(v=>`<option value="${v}">${v}년납 · IBK만</option>`).join('')}</optgroup>`:'');}
 
 function today(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
 function insAge(bd){
@@ -227,7 +258,7 @@ function calc(p,Pm,n,x,A,N){
 }
 function run(){
   const a=insAge($('bd').value),Pm=(+$('prem').value||0)*10000,n=+$('n').value,A=+$('A').value,N=+$('N').value||100;
-  if(!a){$('ageinfo').textContent='생년월일 8자리를 숫자로 입력하세요 (예: 19860820)';return}
+  if(!a||!(Pm>0)){$('ageinfo').textContent=!a?'생년월일 8자리를 숫자로 입력하세요 (예: 19860820)':`보험나이 ${a.ins}세 · 월 보험료(만원)를 입력하세요`;$('bars').innerHTML='';$('tbl').innerHTML='';$('cond').textContent='';$('hWho').textContent=($('nm').value.trim()||'고객')+'님';$('hAge').textContent='';$('hBig').textContent='–';$('hName').textContent='생년월일·보험료를 입력하면 계산됩니다';['hMon','hYear','hBack'].forEach(k=>$(k).textContent='–');$('hBackY').textContent='원금 회수 시기';window.__last=null;return}
   const x=a.ins,nx=a.next.toLocaleDateString('ko-KR');
   $('ageinfo').textContent=`오늘 계약 기준 만 ${a.full}세 ${a.rem}개월 · 보험나이 ${x}세 · 다음 상령일 ${nx}`;
   const rs=P.map(p=>({p,...calc(p,Pm,n,x,A,N)}));
@@ -237,31 +268,85 @@ function run(){
   $('hWho').textContent=who;
   $('hAge').textContent=`${sex=='m'?'남성':'여성'} · 만 ${a.full}세 · 보험나이 ${x}세`;
   $('cond').textContent=`${who} · ${sex=='m'?'남성':'여성'} ${x}세 · 월 ${(Pm/10000).toLocaleString('ko-KR')}만원 · ${n}년납(원금 ${eok(Pm*n*12)}) · ${A}세 개시 · ${N}세까지 누적`;
-  $('bars').innerHTML=ok.map((r,i)=>`<div class="row${i==0?' top1':''}"><div class="p"><b>${r.p.co} ${r.p.nm}</b><span>${r.p.g}</span></div><div class="bar"><i style="width:${(r.cum/max*100).toFixed(1)}%"></i></div><div class="v">${eok(r.cum)}<span>${N}세까지 · ${r.mul.toFixed(2)}배</span></div><div class="m"><span>월 수령액<b>${won(r.mon)}</b></span><span>연 수령액<b>${won(r.yr)}</b></span><span>원금 회수<b>${r.back}세 (${r.backY}년)</b></span></div></div>`).join('')
-   +no.map(r=>`<div class="row no"><div class="p"><b>${r.p.co} ${r.p.nm}</b><span>${r.p.g}</span></div><div class="bar">가입 불가 — ${r.err}</div><div class="v">–</div></div>`).join('');
+  $('bars').innerHTML=ok.map((r,i)=>`<div class="row${i==0?' top1':''}"><div class="p"><b>${r.p.co} ${r.p.nm}</b><span>${r.p.g}</span></div><div class="bar"><i style="width:${(r.cum/max*100).toFixed(1)}%"></i></div><div class="v">${eok(r.cum)}<span>${N}세까지 · ${r.mul.toFixed(2)}배</span></div><div class="m"><span>월 수령액<b>${won(r.mon)}</b></span><span>연 수령액<b>${won(r.yr)}</b></span><span>원금 회수<b>${r.back}세 (${r.backY}년)</b></span><span>최소보험료<b>${minNow(r.p,n)}</b></span></div></div>`).join('')
+   +no.map(r=>`<div class="row no"><div class="p"><b>${r.p.co} ${r.p.nm}</b><span>${r.p.g}</span></div><div class="bar">가입 불가 — ${r.err}</div><div class="v">–</div><div class="m"><span>최소 월보험료<b>${MINS[r.p.id]}</b></span></div></div>`).join('');
   const t=ok[0];
   $('hBig').textContent=t?eok(t.cum):'가입 가능 상품 없음';
   $('hName').textContent=t?`${t.p.co} ${t.p.nm}`:'조건을 바꿔 보세요';
   $('hMon').textContent=t?won(t.mon):'–';$('hYear').textContent=t?won(t.yr):'–';$('hBack').textContent=t?t.back+'세':'–';$('hBackY').textContent=t?`원금 회수 시기 (${t.backY}년)`:'원금 회수 시기';
-  const H=['상품','보증 구조','최저연금기준금액','지급률(기본)','장기유지가산','최종 지급률','월 수령액','연 수령액','원금 회수 시기','누적 수령액','배수'];
+  const H=['상품','보증 구조','최소 월보험료','최저연금기준금액','지급률(기본)','장기유지가산','최종 지급률','월 수령액','연 수령액','원금 회수 시기','누적 수령액','배수'];
   $('tbl').innerHTML='<thead><tr>'+H.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'
-   +ok.map(r=>`<tr><td>${r.p.co} ${r.p.nm}</td><td>${r.p.g}</td><td>${won(r.base)}</td><td>${r.r.toFixed(2)}%</td><td>${r.ad}%</td><td>${(r.rate*100).toFixed(3)}%</td><td>${won(r.mon)}</td><td>${won(r.yr)}</td><td>${r.back}세 (${r.backY}년)</td><td>${won(r.cum)}</td><td>${r.mul.toFixed(2)}배</td></tr>`).join('')
-   +no.map(r=>`<tr><td>${r.p.co} ${r.p.nm}</td><td>${r.p.g}</td><td class="na" colspan="9">가입 불가 — ${r.err}</td></tr>`).join('')+'</tbody>';
+   +ok.map(r=>`<tr><td>${r.p.co} ${r.p.nm}</td><td>${r.p.g}</td><td>${MINS[r.p.id]}</td><td>${won(r.base)}</td><td>${r.r.toFixed(2)}%</td><td>${r.ad}%</td><td>${(r.rate*100).toFixed(3)}%</td><td>${won(r.mon)}</td><td>${won(r.yr)}</td><td>${r.back}세 (${r.backY}년)</td><td>${won(r.cum)}</td><td>${r.mul.toFixed(2)}배</td></tr>`).join('')
+   +no.map(r=>`<tr><td>${r.p.co} ${r.p.nm}</td><td>${r.p.g}</td><td>${MINS[r.p.id]}</td><td class="na" colspan="9">가입 불가 — ${r.err}</td></tr>`).join('')+'</tbody>';
   window.__last={ok,no,x,full:a.full,Pm,n,A,N};
-  try{localStorage.setItem('pcalc',JSON.stringify({sex,bd:$('bd').value,prem:$('prem').value,n,A,N}))}catch(e){}
+  try{localStorage.setItem('pcalc2',JSON.stringify({sex,n,A,N}))}catch(e){}
 }
 function summary(){
   const s=window.__last;if(!s)return'';
   let t=`[${($('nm').value.trim()||'고객')}님 연금 최저보증 비교]\n${sex=='m'?'남성':'여성'} 만 ${s.full}세(보험나이 ${s.x}세) / 월 ${(s.Pm/10000)}만원 / ${s.n}년납 / ${s.A}세 개시\n\n`;
-  s.ok.forEach((r,i)=>{t+=`${i+1}. ${r.p.co} ${r.p.nm}\n   월 ${won(r.mon)} / 연 ${won(r.yr)}\n   원금 회수 ${r.back}세(${r.backY}년) · ${s.N}세까지 ${eok(r.cum)}\n`});
+  s.ok.forEach((r,i)=>{t+=`${i+1}. ${r.p.co} ${r.p.nm}\n   월 ${won(r.mon)} / 연 ${won(r.yr)}\n   원금 회수 ${r.back}세(${r.backY}년) · ${s.N}세까지 ${eok(r.cum)}\n   최소보험료 ${minNow(r.p,s.n)} (${s.n}년납)\n`});
   t+=`\n※ 약관상 최저보증 기준 예시이며 실제 금액은 가입설계서로 확인이 필요합니다. 연금개시 전 해지 시 보증이 적용되지 않습니다.`;
   return t;
 }
 $('sex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sex=b.dataset.v;for(const x of $('sex').children)x.setAttribute('aria-pressed',x===b);run()});
+
+function makeImg(){
+  const s=window.__last;if(!s||!s.ok.length)return null;
+  const W=1080,M=60,FF='"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  const c=document.createElement('canvas');c.width=W;c.height=5000;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.textBaseline='top';
+  const font=(w,px)=>g.font=`${w} ${px}px ${FF}`;
+  const wrap=(t,x,y,mw,lh)=>{let line='';const out=[];for(const ch of t){if(g.measureText(line+ch).width>mw&&line){out.push(line);line=ch}else line+=ch}if(line)out.push(line);out.forEach((l,i)=>g.fillText(l,x,y+i*lh));return out.length*lh};
+  const nm=($('nm').value.trim()||'고객')+'님';
+  // header
+  font(800,30);const sub=`${sex=='m'?'남성':'여성'} · 만 ${s.full}세(보험나이 ${s.x}세) · 월 ${(s.Pm/10000).toLocaleString('ko-KR')}만원 · ${s.n}년납 · ${s.A}세 개시`;
+  font(500,30);const subLines=Math.ceil(g.measureText(sub).width/(W-2*M))+0;
+  const hh=M+64+16+subLines*42+M-10;
+  g.fillStyle='#b8f5d0';g.fillRect(0,0,W,hh);
+  g.fillStyle='#0b0b0b';font(800,56);g.fillText(`${nm} 연금 최저보증 비교`,M,M);
+  font(500,30);g.fillStyle='#1f3b2c';wrap(sub,M,M+80,W-2*M,42);
+  let y=hh+36;
+  font(600,26);g.fillStyle='#5b5b5b';g.fillText(`${s.N}세까지 받는 최저보증 연금 누적액이 많은 순`,M,y);y+=56;
+  s.ok.forEach((r,i)=>{
+    const top=i==0;const y0=y;
+    // rank
+    g.fillStyle=top?'#1b9e5a':'#0b0b0b';g.beginPath();g.arc(M+24,y+24,24,0,Math.PI*2);g.fill();
+    g.fillStyle='#fff';font(800,26);g.textAlign='center';g.fillText(String(i+1),M+24,y+10);g.textAlign='left';
+    g.fillStyle='#0b0b0b';font(800,34);const nh=wrap(`${r.p.co} ${r.p.nm}`,M+66,y+4,W-2*M-66,44);
+    y+=Math.max(52,nh+8);
+    font(500,24);g.fillStyle='#5b5b5b';g.fillText(r.p.g,M+66,y);y+=40;
+    const cells=[['월 수령액',won(r.mon)],['연 수령액',won(r.yr)],['원금 회수',`${r.back}세 (${r.backY}년)`],[`${s.N}세까지 누적`,eok(r.cum)],['최소 월보험료',`${minNow(r.p,s.n).replace('월 ','')} (${s.n}년납)`]];
+    const cw=(W-2*M-66)/2;
+    cells.forEach((cl,k)=>{const cx=M+66+(k%2)*cw,cy=y+Math.floor(k/2)*78;font(500,22);g.fillStyle='#6b6b6b';g.fillText(cl[0],cx,cy);font(800,32);g.fillStyle=(top&&k==3)?'#1b9e5a':'#0b0b0b';g.fillText(cl[1],cx,cy+28)});
+    y+=Math.ceil(cells.length/2)*78+20;
+    if(top){g.strokeStyle='#1b9e5a';g.lineWidth=4;g.strokeRect(M-18,y0-18,W-2*M+36,y-y0+4)}
+    g.fillStyle='#e3e3e3';g.fillRect(M,y+6,W-2*M,2);y+=34;
+  });
+  font(500,22);g.fillStyle='#6b6b6b';
+  const d=new Date();const ds=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} 기준`;
+  y+=wrap(`※ 각 보험사 상품요약서 기준 약관상 최저보증 예시입니다. 실제 금액은 가입설계서로 확인이 필요하며, 연금개시 전 해지 시 보증이 적용되지 않고 원금 손실이 발생할 수 있습니다. 월 수령액은 연 수령액을 12로 나눈 금액입니다. ${ds}`,M,y,W-2*M,34)+M;
+  const o=document.createElement('canvas');o.width=W;o.height=y;o.getContext('2d').drawImage(c,0,0);return o;
+}
+let curBlob=null;
+const imsg=t=>$('imsg').textContent=t;
+$('imgb').addEventListener('click',()=>{
+  const cv=makeImg();if(!cv){$('msg').textContent='먼저 생년월일을 입력해 계산해 주세요.';return}
+  $('immg').src=cv.toDataURL('image/png');cv.toBlob(b=>{curBlob=b});
+  imsg('이미지를 길게 눌러도 저장·공유할 수 있습니다.');$('imm').classList.add('on');
+});
+const fname=()=>`${($('nm').value.trim()||'고객')}_연금비교.png`;
+$('iShare').addEventListener('click',async()=>{
+  try{const fl=new File([curBlob],fname(),{type:'image/png'});if(!(navigator.canShare&&navigator.canShare({files:[fl]})))throw 0;await navigator.share({files:[fl]})}
+  catch(e){if(e&&e.name==='AbortError')return;imsg('이 화면에서는 바로 보내기가 막혀 있습니다. "사진으로 저장" 후 보내 주세요.')}
+});
+$('iSave').addEventListener('click',()=>{try{const a=document.createElement('a');a.href=$('immg').src;a.download=fname();document.body.appendChild(a);a.click();a.remove();imsg('저장했습니다. 갤러리나 내 파일 → 다운로드에서 확인하세요.')}catch(e){imsg('이미지를 길게 눌러 "이미지 저장"을 선택해 주세요.')}});
+const closeM=()=>$('imm').classList.remove('on');
+$('iClose').addEventListener('click',closeM);$('imm').addEventListener('click',e=>{if(e.target===$('imm'))closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 $('frm').addEventListener('input',run);$('frm').addEventListener('submit',e=>e.preventDefault());
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary());$('msg').textContent='복사했습니다. 문자·카톡에 붙여넣으세요.'}catch(e){$('msg').textContent='복사가 막혀 있습니다. 아래 표를 참고해 주세요.'}});
-$('reset').addEventListener('click',()=>{try{localStorage.removeItem('pcalc')}catch(e){}location.reload()});
-try{const s=JSON.parse(localStorage.getItem('pcalc')||'null');if(s){sex=s.sex;for(const x of $('sex').children)x.setAttribute('aria-pressed',x.dataset.v==sex);$('bd').value=String(s.bd||'').replace(/\D/g,'');$('prem').value=s.prem;$('n').value=s.n;$('A').value=s.A;$('N').value=s.N}}catch(e){}
+$('copy').addEventListener('click',async()=>{const t=summary();const ok=()=>$('msg').textContent='복사했습니다. 문자·카톡에 붙여넣으세요.';try{await navigator.clipboard.writeText(t);ok()}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();if(r)ok();else throw 0}catch(e2){$('msg').textContent='복사가 막혀 있습니다. 아래 표를 참고해 주세요.'}}});
+$('reset').addEventListener('click',()=>{try{localStorage.removeItem('pcalc2');localStorage.removeItem('pcalc')}catch(e){}$('nm').value='';$('bd').value='';$('prem').value='';$('n').value=10;$('A').value=65;$('N').value=100;sex='m';for(const x of $('sex').children)x.setAttribute('aria-pressed',x.dataset.v=='m');$('msg').textContent='초기화했습니다. 다음 고객 정보를 입력하세요.';run();window.scrollTo({top:0,behavior:'smooth'});$('nm').focus({preventScroll:true})});
+try{localStorage.removeItem('pcalc');const s=JSON.parse(localStorage.getItem('pcalc2')||'null');if(s){sex=s.sex;for(const x of $('sex').children)x.setAttribute('aria-pressed',x.dataset.v==sex);$('n').value=s.n;$('A').value=s.A;$('N').value=s.N}}catch(e){}
 run();
 }
 </script>
