@@ -324,7 +324,7 @@ $('mLinkC').onclick=function(){var v=$('mLink').value.trim();if(!v)return;var b=
 $('gearBtn').onclick=function(){open_();msUI();dvUI();};
 if($('msLogin'))$('msLogin').onclick=async function(){var A=window.nohuApp;var v=$('msCid').value.trim();if(!v){alert('연결 코드(클라이언트 ID)를 먼저 넣어 주세요.');return;}A.msSetClient(v);await A.msLogin();};
 if($('msOff'))$('msOff').onclick=async function(){if(!confirm('원드라이브 연결을 끊을까요? 이 기기의 내역은 그대로 남습니다.'))return;await window.nohuApp.driveLocal();msUI();};$('pmX').onclick=close_;$('mCancel').onclick=close_;
-$('pm').addEventListener('click',function(e){if(e.target===$('pm'))close_();});
+/* 입력 중 바깥 클릭으로 닫히지 않게 */
 $('mAdd').onclick=function(){row(['star','','']);};
 $('mPhF').onchange=function(e){var f=e.target.files[0];e.target.value='';if(!f)return;sdPhotoShrink(f,function(src){sdPhotoCrop(src,function(out){draft.photo=out;draft.src=src;$('mPh').src=out;});});};
 $('mPhA').onclick=function(){var sv=ls('advPhotoSrc'),src=draft.src||((sv&&draft.photo&&draft.photo===ls('advPhoto'))?sv:(draft.photo||DEF.photo));if(!src)return;sdPhotoCrop(src,function(out){draft.photo=out;draft.src=src;$('mPh').src=out;});};
@@ -387,7 +387,7 @@ function draw(all){$('ftW').innerHTML=C.map(function(c){var x=all[c[0]]||{};var 
 function read(){var o={};document.querySelectorAll('#ftW .ftc').forEach(function(d){var r={};d.querySelectorAll('textarea').forEach(function(t){r[t.dataset.k]=t.value;});d.querySelectorAll('input[type=checkbox]').forEach(function(i){r[i.dataset.k]=i.checked;});o[d.dataset.c]=r;});return o;}
 function close_(){$('ft').classList.remove('open');}
 $('ftBtn').onclick=function(){draw(ld());$('ft').classList.add('open');};
-$('ftX').onclick=close_;$('ftCancel').onclick=close_;$('ft').addEventListener('click',function(e){if(e.target===$('ft'))close_();});
+$('ftX').onclick=close_;$('ftCancel').onclick=close_;/* 입력 중 바깥 클릭으로 닫히지 않게 */
 $('ftReset').onclick=function(){draw({});};
 $('ftSave').onclick=function(){try{localStorage.setItem('sd_footer',JSON.stringify(read()));localStorage.setItem('sd_profile_at',new Date().toISOString());}catch(e){}close_();if(window.sdPushProfile)window.sdPushProfile();};
 })();</script>
@@ -472,14 +472,14 @@ function rd(){try{return JSON.parse(localStorage.getItem('sd_rules')||'{}')||{};
 function fill(r){I.forEach(function(x){$(x[0]).value=r[x[1]]||x[2];});}
 if(!$('crBtn'))return;$('crBtn').onclick=function(){fill(rd());$('cr').classList.add('open');};
 function cl(){$('cr').classList.remove('open');}$('crX').onclick=cl;$('crCancel').onclick=cl;$('crReset').onclick=function(){fill({});};
-$('cr').addEventListener('click',function(e){if(e.target===$('cr'))cl();});
+/* 입력 중 바깥 클릭으로 닫히지 않게 */
 $('crSave').onclick=function(){var r={};I.forEach(function(x){var v=$(x[0]).value;if(v!==x[2])r[x[1]]=v;});
  try{if(Object.keys(r).length)localStorage.setItem('sd_rules',JSON.stringify(r));else localStorage.removeItem('sd_rules');localStorage.setItem('sd_profile_at',new Date().toISOString());}catch(e){}
  try{if(typeof pushP==='function')pushP();}catch(e){}
  try{if(window.claude&&claude.use)claude.use('db').then(function(db){if(!db)return;var d={at:localStorage.getItem('sd_profile_at')};['sd_profile','sd_footer','sd_menu','advPhoto','advPhotoOff','advPhone','sd_layout','sd_rules','sd_agent','sd_text','sd_hist','sd_favs'].forEach(function(k){d[k]=localStorage.getItem(k);});return db.collection('sd_conf').doc('main').set(d);}).catch(function(){});}catch(e){}
  cl();};})();
 if($('meBtn')){$('meBtn').onclick=function(){draft=norm(ld()).map(function(x){return Object.assign({},x);});grp();draw();$('me').classList.add('open');};
- $('meX').onclick=close_;$('meCancel').onclick=close_;$('me').addEventListener('click',function(e){if(e.target===$('me'))close_();});
+ $('meX').onclick=close_;$('meCancel').onclick=close_;/* 입력 중 바깥 클릭으로 닫히지 않게 */
  $('meReset').onclick=function(){draft=DEF.map(function(d){return {k:d[0],name:d[1],show:true};}).concat(draft.filter(function(x){return x.custom;}));grp();draw();};
  $('meSave').onclick=function(){draft.forEach(function(x){if(x.custom&&!x.tool&&x.url&&!/^https?:\/\//i.test(x.url))x.url='https://'+x.url;});draft=draft.filter(function(x){return !x.custom||x.url;});if(!draft.some(function(x){return !x.custom&&x.show!==false;})){alert('계산기를 하나 이상 보이게 해 주세요.');return;}grp();draft.forEach(function(x){x.name=String(x.name||'').trim();if(x.folder&&!x.name)x.name='폴더';});try{localStorage.setItem('sd_menu',JSON.stringify(draft));localStorage.setItem('sd_profile_at',new Date().toISOString());}catch(e){}apply();close_();if(window.sdPushProfile)window.sdPushProfile();};}
 apply();
@@ -567,7 +567,7 @@ V.addEventListener('pointermove',function(e){if(!pts[e.pointerId])return;pts[e.p
 function up(e){delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;drag=null;V.classList.remove('drag');}
 V.addEventListener('pointerup',up);V.addEventListener('pointercancel',up);
 function close(){m.classList.remove('open');cb=null;}
-m.querySelector('#pcC').onclick=close;m.addEventListener('click',function(e){if(e.target===m)close();});
+m.querySelector('#pcC').onclick=close;/* 입력 중 바깥 클릭으로 닫히지 않게 */
 m.querySelector('#pcR').onclick=function(){if(img)reset();};
 m.querySelector('#pcO').onclick=function(){if(!img)return;var O=480,c=document.createElement('canvas');c.width=c.height=O;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,O,O);
  var k=O/S,sc=base*z;g.imageSmoothingQuality='high';g.drawImage(img,x*k,y*k,img.width*sc*k,img.height*sc*k);var out=c.toDataURL('image/jpeg',0.9),f=cb;close();if(f)f(out);};
@@ -666,7 +666,7 @@ function ensureModal(){if(M)return;M=document.createElement('div');M.className='
  M.innerHTML='<div class="sdf-x"><div class="sdf-h"><b id="sdfT">상담일지</b><div class="sdf-tabs"><button data-t="journal">상담일지</button><button data-t="consent">동의서</button><button data-t="list">목록</button></div><button class="sdf-cl" id="sdfC">×</button></div><div class="sdf-bd" id="sdfB"></div><div class="sdf-ft" id="sdfF"></div></div>';
  document.body.appendChild(M);
  M.querySelectorAll('.sdf-tabs button').forEach(function(b){b.onclick=function(){var t=b.dataset.t;if(t==='list')showList(cur.kind);else{cur.rec=null;showForm(t);}};});
- $('sdfC').onclick=close;M.addEventListener('click',function(e){if(e.target===M)close();});}
+ $('sdfC').onclick=close;/* 바깥을 눌러도 닫히지 않음: 작성 중인 내용 보호 (× 버튼으로만 닫기) */}
 function close(){M.classList.remove('open');document.documentElement.style.overflow='';}
 function tabs(t){M.querySelectorAll('.sdf-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});}
 function curName(){var e=document.getElementById('custName');return e&&e.value?e.value.trim():'';}
@@ -920,7 +920,7 @@ function ensure(){if(M)return;var st=document.createElement('style');st.textCont
  M.innerHTML='<div class="sdf-x"><div class="sdf-h"><b id="sdxT">기타 부속 서류</b><div class="sdf-tabs"><button data-t="pick">서류 고르기</button><button data-t="agent">설계사 정보</button><button data-t="list">목록</button></div><button class="sdf-cl" id="sdxC">×</button></div><div class="sdf-bd" id="sdxB"></div><div class="sdf-ft" id="sdxF"></div></div>';
  document.body.appendChild(M);
  M.querySelectorAll('.sdf-tabs button').forEach(function(b){b.onclick=function(){b.dataset.t==='list'?showList():b.dataset.t==='agent'?agentView():pick();};});
- $('sdxC').onclick=close;M.addEventListener('click',function(e){if(e.target===M)close();});}
+ $('sdxC').onclick=close;/* 바깥을 눌러도 닫히지 않음: 작성 중인 내용 보호 (× 버튼으로만 닫기) */}
 function tabs(t){M.querySelectorAll('.sdf-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});}
 function open(){ensure();M.classList.add('open');document.documentElement.style.overflow='hidden';pick();}
 function close(){if(M)M.classList.remove('open');document.documentElement.style.overflow='';}
@@ -1232,7 +1232,7 @@ $('tdPick').onclick=function(){$('tdFile').click();};
 $('tdFile').onchange=function(){FILE=this.files[0]||null;$('tdFn').textContent=FILE?FILE.name+' ('+Math.max(1,Math.round(FILE.size/1024))+'KB)':'고른 파일 없음';if(FILE&&!$('tdN').value.trim())$('tdN').value=FILE.name.replace(/\.(html?|htm)$/i,'');};
 function close_(){M.classList.remove('open');}
 function backMe(){if(FROMME){FROMME=false;var b=$('meBtn');if(b)setTimeout(function(){b.click();},60);}}
-$('tdX').onclick=function(){close_();backMe();};$('tdCancel').onclick=function(){close_();backMe();};M.addEventListener('click',function(e){if(e.target===M)close_();});
+$('tdX').onclick=function(){close_();backMe();};$('tdCancel').onclick=function(){close_();backMe();};/* 입력 중 바깥 클릭으로 닫히지 않게 */
 function msg(t){$('tdMsg').textContent=t||'';}
 function openEd(x){ED=x||null;FILE=null;$('tdFile').value='';msg('');
  $('tdT').textContent=x?'도구 편집':'도구 추가';$('tdSave').textContent=x?'저장':'추가';$('tdDel').style.display=x?'':'none';
