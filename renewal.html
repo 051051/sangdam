@@ -875,7 +875,7 @@ function ensureModal(){if(M)return;M=document.createElement('div');M.className='
  M.innerHTML='<div class="sdf-x"><div class="sdf-h"><b id="sdfT">상담일지</b><div class="sdf-tabs"><button data-t="journal">상담일지</button><button data-t="consent">동의서</button><button data-t="list">목록</button></div><button class="sdf-cl" id="sdfC">×</button></div><div class="sdf-bd" id="sdfB"></div><div class="sdf-ft" id="sdfF"></div></div>';
  document.body.appendChild(M);
  M.querySelectorAll('.sdf-tabs button').forEach(function(b){b.onclick=function(){var t=b.dataset.t;if(t==='list')showList(cur.kind);else{cur.rec=null;showForm(t);}};});
- $('sdfC').onclick=close;M.addEventListener('click',function(e){if(e.target===M)close();});}
+ $('sdfC').onclick=close;/* 바깥을 눌러도 닫히지 않음: 작성 중인 내용 보호 (× 버튼으로만 닫기) */}
 function close(){M.classList.remove('open');document.documentElement.style.overflow='';}
 function tabs(t){M.querySelectorAll('.sdf-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});}
 function curName(){var e=document.getElementById('custName');return e&&e.value?e.value.trim():'';}
@@ -1328,7 +1328,7 @@ function ensure(){if(M)return;var st=document.createElement('style');st.textCont
  M.innerHTML='<div class="sdf-x"><div class="sdf-h"><b id="sdxT">기타 부속 서류</b><div class="sdf-tabs"><button data-t="pick">서류 고르기</button><button data-t="agent">설계사 정보</button><button data-t="list">목록</button></div><button class="sdf-cl" id="sdxC">×</button></div><div class="sdf-bd" id="sdxB"></div><div class="sdf-ft" id="sdxF"></div></div>';
  document.body.appendChild(M);
  M.querySelectorAll('.sdf-tabs button').forEach(function(b){b.onclick=function(){b.dataset.t==='list'?showList():b.dataset.t==='agent'?agentView():pick();};});
- $('sdxC').onclick=close;M.addEventListener('click',function(e){if(e.target===M)close();});}
+ $('sdxC').onclick=close;/* 바깥을 눌러도 닫히지 않음: 작성 중인 내용 보호 (× 버튼으로만 닫기) */}
 function tabs(t){M.querySelectorAll('.sdf-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});}
 function open(){ensure();M.classList.add('open');document.documentElement.style.overflow='hidden';pick();}
 function close(){if(M)M.classList.remove('open');document.documentElement.style.overflow='';}
