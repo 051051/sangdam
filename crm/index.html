@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>고객관리</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b111c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0b111c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data:;connect-src 'self' https://api.github.com">
 <style>
 :root{--bg:#0b111c;--pn:#111a2a;--pn2:#18233a;--ln:#24324b;--ink:#e7ecf3;--sub:#a3afc1;--gold:#d9ab5e;--red:#ef7b7b;--grn:#3fcf8e}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;background:var(--bg);padding:12px 16px 8px;z-index:2}h1{font-size:22px;margin:0}.st{font-size:14px;color:var(--sub);min-height:21px}.st.w{color:var(--red)}
+header{position:sticky;top:0;background:var(--bg);padding:12px 16px 8px;z-index:2}h1{font-size:22px;margin:0}.hm{float:right;display:grid;place-items:center;min-height:44px;padding:0 14px;border:1px solid var(--ln);border-radius:12px;color:var(--ink);background:var(--pn2);text-decoration:none;font-size:16px;font-weight:700}.st{font-size:14px;color:var(--sub);min-height:21px}.st.w{color:var(--red)}
 main{padding:0 16px}h2{font-size:17px;margin:20px 0 8px}h2 small{color:var(--sub);font-weight:400}
 input,select,textarea{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--pn);color:var(--ink);min-height:48px}textarea{min-height:92px}
 button,.call{font:inherit;font-weight:700;border:1px solid var(--ln);border-radius:12px;background:var(--pn2);color:var(--ink);min-height:48px;padding:8px 16px}.go{background:var(--gold);border-color:var(--gold);color:#1a1205}
@@ -24,8 +24,8 @@ nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:re
 </style>
 </head>
 <body>
-<div id="lk" hidden style="padding:48px 20px"><h1>고객관리</h1><p class="m">컴퓨터 상담도구함 설정의 「휴대폰 어플 연동」에서 정한 휴대폰 암호를 넣어 주세요. 이 휴대폰에서 한 번만 하면 됩니다.</p><input id="pw" type="password" autocomplete="current-password" placeholder="휴대폰 암호" autocapitalize="none" autocorrect="off" spellcheck="false"><label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-size:16px"><input type="checkbox" id="vw" style="width:24px;min-height:24px;height:24px"> 입력한 암호 보기</label><p class="st w" id="er"></p><button class="go" id="op" style="width:100%">열기</button></div>
-<div id="ap" hidden><header><h1 id="hd">오늘</h1><div class="st" id="st"></div></header><main id="mn"></main>
+<div id="lk" hidden style="padding:20px"><a class="hm" href="../index.html" style="float:none;display:inline-grid;margin-bottom:20px">‹ 도구함</a><h1>고객관리</h1><p class="m">컴퓨터 상담도구함 설정의 「휴대폰 어플 연동」에서 정한 휴대폰 암호를 넣어 주세요. 이 휴대폰에서 한 번만 하면 됩니다.</p><input id="pw" type="password" autocomplete="current-password" placeholder="휴대폰 암호" autocapitalize="none" autocorrect="off" spellcheck="false"><label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-size:16px"><input type="checkbox" id="vw" style="width:24px;min-height:24px;height:24px"> 입력한 암호 보기</label><p class="st w" id="er"></p><button class="go" id="op" style="width:100%">열기</button><button id="ol" hidden style="width:100%;margin-top:10px">지난번 받은 자료로 보기</button></div>
+<div id="ap" hidden><header><a class="hm" href="../index.html">‹ 도구함</a><h1 id="hd">오늘</h1><div class="st" id="st"></div></header><main id="mn"></main>
 <nav><button data-v="today">오늘</button><button data-v="db">고객DB</button><button data-v="k">고객관리</button><button data-v="new">새 고객</button></nav></div>
 <div id="sh" hidden></div><div id="ts" hidden></div>
 <script>{
@@ -36,7 +36,7 @@ const p2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()
 const gap=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5),md=d=>+d.slice(5,7)+'/'+ +d.slice(8,10),rel=d=>{const n=gap(d);return n===0?'오늘':n<0?-n+'일 지남':n+'일 뒤';};
 const tl=v=>String(v||'').replace(/[^0-9+]/g,'');
 let pass='';try{pass=localStorage.getItem(KP)||localStorage.getItem('sd_sync_pass')||'';}catch(e){}
-let B=get(KD,null),Q=get(KQ,[]),V='today',busy=false,note='';
+let B=get(KD,null),Q=get(KQ,[]),V=(/^#(db|k|today)$/.exec(location.hash)||[])[1]||'today',busy=false,note='';
 /* 잠그기·풀기 (컴퓨터와 같은 방식) */
 const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),b64=u=>{let s='';u=new Uint8Array(u);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);};
 const key=async(pw,salt,iter)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
@@ -46,12 +46,12 @@ const gh=(m,f,body)=>fetch('https://api.github.com/repos/'+B.gh.repo+'/contents/
 async function pull(pw){let r=null;if(B&&B.gh)try{r=await gh('GET','data.enc');}catch(e){}
  if(!r||!r.ok)try{r=await fetch('data.enc?t='+Date.now(),{cache:'no-store'});}catch(e){return '인터넷에 연결되어 있지 않습니다';}
  if(!r.ok)return r.status===404?'컴퓨터에서 보낸 자료가 아직 없습니다. 컴퓨터에서 고객DB를 한 번 열어 주세요':'자료를 받지 못했습니다 ('+r.status+')';
- let b;try{b=await open(await r.text(),pw);}catch(e){return '암호가 맞지 않습니다. 고객 원본 비밀번호가 아니라 「휴대폰 암호」를 넣어 주세요. 방금 암호를 바꾸셨으면 10분쯤 뒤에 다시 해 주세요';}
+ let b;try{b=await open(await r.text(),pw);}catch(e){return '암호가 맞지 않습니다. 고객 원본 비밀번호가 아니라 「휴대폰 암호」를 넣어 주세요. 모르시면 컴퓨터 상담도구함의 설정 → 휴대폰 어플 연동에서 새로 정하시면 됩니다';}
  B=b;pass=pw;set(KD,B);try{localStorage.setItem(KP,pw);}catch(e){}
  const ok=new Set(B.done||[]);Q=Q.filter(x=>!(x.sent&&(ok.has(x.id)||Date.now()-x.sent>14*864e5)));set(KQ,Q);return '';}
 async function push(){for(const x of Q.filter(x=>!x.sent)){const {sent,...v}=x;let r;try{r=await gh('PUT','inbox/'+x.id+'.enc',{message:'휴대폰 기록 (암호화됨)',branch:'main',content:btoa(await lock(v,pass))});}catch(e){return '인터넷이 연결되면 보냅니다';}
   if(r.ok||r.status===422){x.sent=Date.now();set(KQ,Q);}else return r.status===401||r.status===403?'보내지 못했습니다. 컴퓨터의 휴대폰 연동 설정을 확인하세요':'보내지 못했습니다 ('+r.status+')';}return '';}
-let more=false;async function sync(){if(!pass)return;if(busy){more=true;return;}busy=true;more=false;stat('맞추는 중…');let e='';try{if(B)e=await push();const f=await pull(pass);e=e||f;}catch(x){e='맞추지 못했습니다';}busy=false;note=e;if($('sh').hidden)draw();else stat();if(!B)locked(e);if(more)sync();}
+let more=false;async function sync(){if(!pass)return;if(busy){more=true;return;}busy=true;more=false;stat('맞추는 중…');let e='';try{let f='';if(B&&!Q.some(x=>!x.sent))f=await pull(pass);else{if(B){f=await pull(pass);if(!f){e=await push();}}else f=await pull(pass);}if(/^암호가/.test(f)){let o='';try{o=localStorage.getItem('sd_sync_pass')||'';}catch(x){}if(o&&o!==pass)f=await pull(o);}e=f||e;}catch(x){e='맞추지 못했습니다';}busy=false;note=e;if($('sh').hidden)draw();else stat();if(!B||(/^암호가/.test(e)&&$('sh').hidden))locked(e);if(more&&$('lk').hidden)sync();}
 function stat(t){const n=Q.filter(x=>!x.sent).length,s=$('st');s.className='st'+(note||n?' w':'');s.textContent=t||[n?'아직 못 보낸 기록 '+n+'건':'',note,B?'컴퓨터에서 보낸 시각 '+B.at.slice(5,16):''].filter(Boolean).join(' · ');}
 const last=id=>Q.filter(x=>x.c===id).slice(-1)[0],doneT=c=>c.lt===today()||Q.some(x=>x.c===c.id&&x.d===today());
 const due=c=>{const L=(c.nx||[]).slice(),q=last(c.id);if(q)return q.nx?[{d:q.nx,w:'휴대폰에서 정한 연락',s:100}]:[];return L;};
@@ -60,7 +60,7 @@ function card(c,x,dn){return '<div class="it'+(dn?' dn':'')+'"><div data-o="'+H(
 function draw(){$('lk').hidden=true;$('ap').hidden=false;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V));$('hd').textContent={today:'오늘 연락할 고객',db:'고객DB',k:'고객관리'}[V];stat();
  if(V==='today'){const L=B.c.map(c=>[c,best(c)]).filter(x=>x[1]&&!doneT(x[0])).sort((a,b)=>b[1].s-a[1].s||a[1].d.localeCompare(b[1].d)),D=B.c.filter(doneT);
   $('mn').innerHTML='<h2>꼭 연락할 분 <small>'+Math.min(10,L.length)+'명</small></h2>'+(L.slice(0,10).map(x=>card(...x)).join('')||'<div class="e">오늘 연락할 고객이 없습니다</div>')+(L.length>10?'<h2>그 밖에 <small>'+(L.length-10)+'명</small></h2>'+L.slice(10,60).map(x=>card(...x)).join(''):'')+(D.length?'<h2>오늘 연락함 <small>'+D.length+'명</small></h2>'+D.map(c=>card(c,null,1)).join(''):'');}
- else{$('mn').innerHTML='<input id="q" type="search" placeholder="이름이나 전화번호로 찾기"><div id="ls" style="margin-top:12px"></div>';const f=()=>{const q=$('q').value.trim(),n=q.replace(/\D/g,'');const L=B.c.filter(c=>(V==='k')===!!c.k&&(!q||c.n.includes(q)||(n.length>2&&tl(c.t).includes(n))));$('ls').innerHTML=(L.slice(0,80).map(c=>card(c,due(c).sort((a,b)=>a.d.localeCompare(b.d))[0])).join('')||'<div class="e">찾는 고객이 없습니다</div>')+(L.length>80?'<p class="m">이름으로 찾아 주세요 (모두 '+L.length+'명)</p>':'');};$('q').oninput=f;f();}}
+ else{$('mn').innerHTML='<input id="q" type="search" placeholder="이름이나 전화번호로 찾기"><div id="ls" style="margin-top:12px"></div>'+(V==='k'&&B.lo?'<p class="m">GP에서 가져온 '+B.lo+'명은 컴퓨터에서만 보입니다.</p>':'');const f=()=>{const q=$('q').value.trim(),n=q.replace(/\D/g,'');const L=B.c.filter(c=>(V==='k')===!!c.k&&(!q||c.n.includes(q)||(n.length>2&&tl(c.t).includes(n))));$('ls').innerHTML=(L.slice(0,80).map(c=>card(c,due(c).sort((a,b)=>a.d.localeCompare(b.d))[0])).join('')||'<div class="e">찾는 고객이 없습니다</div>')+(L.length>80?'<p class="m">이름으로 찾아 주세요 (모두 '+L.length+'명)</p>':'');};$('q').oninput=f;f();}}
 let ts;function toast(t){$('ts').textContent=t;$('ts').hidden=false;clearTimeout(ts);ts=setTimeout(()=>$('ts').hidden=true,2600);}
 const DT='<div class="dt">'+[['내일',1],['3일 뒤',3],['1주 뒤',7],['없음','']].map(x=>'<button type="button" data-d="'+x[1]+'">'+x[0]+'</button>').join('')+'</div>';
 function sheet(h){$('sh').innerHTML='<button data-x style="float:right">닫기</button>'+h;$('sh').hidden=false;$('sh').scrollTop=0;
@@ -74,12 +74,13 @@ function info(c){sheet('<h1>'+H(c.n)+'</h1><p class="m">'+H([c.a,c.r,c.st].filte
 function fresh(){sheet('<h1>새 고객</h1><label for="fn">이름</label><input id="fn" autocomplete="off"><label for="ft">전화번호</label><input id="ft" type="tel" inputmode="numeric" autocomplete="off" placeholder="01012345678"><label for="fb">생년월일</label><input id="fb" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="19940822"><label for="fs">유입 경로</label><select id="fs">'+B.codes.src.map(x=>'<option>'+H(x)+'</option>').join('')+'</select><label for="mm">메모</label><textarea id="mm"></textarea><label for="nx">다음 연락일</label>'+DT+'<input id="nx" type="date"><button class="go" id="sv" style="width:100%;margin-top:20px">등록</button>');
  $('sv').onclick=()=>{const n=$('fn').value.trim(),t=tl($('ft').value),b=$('fb').value.replace(/\D/g,'');if(!n)return toast('이름을 적어 주세요');if(t.length<10)return toast('전화번호를 확인해 주세요');if(b){const d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8));if(b.length!==8||d.getMonth()!==+b.slice(4,6)-1||d>new Date())return toast('생년월일을 확인해 주세요 (예: 19940822)');}
   add({t:'new',n,tel:t,b:b?b.slice(0,4)+'-'+b.slice(4,6)+'-'+b.slice(6):'',src:$('fs').value,memo:$('mm').value.trim(),nx:$('nx').value});};}
-document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;if(q('[data-x]')){$('sh').hidden=true;draw();}else if((x=q('[data-r]')))rec(byId(x.dataset.r));else if((x=q('[data-tl]'))){const c=byId(x.dataset.tl);setTimeout(()=>rec(c),900);}else if((x=q('[data-o]')))info(byId(x.dataset.o));else if((x=q('nav [data-v]'))){if(x.dataset.v==='new')fresh();else{V=x.dataset.v;draw();scrollTo(0,0);}}});
-function locked(t){$('ap').hidden=true;$('lk').hidden=false;$('er').textContent=t||'';}
-$('op').onclick=async()=>{const v=$('pw').value;if(!v)return;$('er').textContent='여는 중…';const e=await pull(v);if(e){$('er').textContent=e;return;}$('pw').value='';draw();};
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;if(q('[data-x]')){$('sh').hidden=true;draw();}else if((x=q('[data-r]')))rec(byId(x.dataset.r));else if((x=q('[data-tl]'))){const c=byId(x.dataset.tl);setTimeout(()=>rec(c),900);}else if((x=q('[data-o]')))info(byId(x.dataset.o));else if((x=q('nav [data-v]'))){if(x.dataset.v==='new')fresh();else{V=x.dataset.v;history.replaceState(null,'','#'+V);draw();scrollTo(0,0);}}});
+function locked(t){$('ap').hidden=true;$('lk').hidden=false;$('er').textContent=t||'';$('ol').hidden=!B;}
+$('ol').onclick=()=>draw();
+$('op').onclick=async()=>{const v=$('pw').value;if(!v)return;$('er').textContent='여는 중…';const e=await pull(v);if(e){$('er').textContent=e;return;}$('pw').value='';note='';draw();sync();};
 $('vw').onchange=e=>{$('pw').type=e.target.checked?'text':'password';};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('op').click();};
-addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});setInterval(()=>{if(document.visibilityState==='visible')sync();},60000);
+addEventListener('online',sync);addEventListener('hashchange',()=>{const m=/^#(db|k|today)$/.exec(location.hash);if(m&&B&&pass){V=m[1];draw();scrollTo(0,0);}});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('lk').hidden)sync();});setInterval(()=>{if(document.visibilityState==='visible'&&$('lk').hidden&&!/^암호가/.test(note))sync();},60000);
 if(pass&&B){draw();sync();}else if(pass)sync();else locked();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script>
