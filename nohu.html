@@ -476,7 +476,17 @@ window.addEventListener('load',function(){setTimeout(apply,300);});
 window.addEventListener('storage',function(e){if(e.key==='sd_profile'||e.key==='sd_footer'||e.key==='sd_menu'){apply();try{if(typeof calc==='function')calc();}catch(_){}}});
 window.addEventListener('pageshow',apply);
 })();
-</script></head>
+</script><style id="phoneFit">/* 휴대폰 폭 맞춤 (휴대폰용 화면에만) */
+@media screen and (max-width:640px){
+header .hbtns{width:100%;max-width:100%;gap:8px!important}
+header .hrow,header .hcol{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;min-width:0;max-width:100%}
+header .tmode,header .thome,header .guideBtn,header .tmenu>button{white-space:nowrap!important;flex:none;min-height:38px}
+.pdf-grid,.txtrow{min-width:0!important}.pdf-grid>*,.txtrow>*{min-width:0!important}.txtrow input,.txtrow select,.txtrow textarea{width:100%;max-width:100%;box-sizing:border-box}
+.pdf-grid{grid-template-columns:96px minmax(0,1fr)!important}
+.pdf-grid .txtrow{flex-wrap:wrap!important}.pdf-grid .txtrow input{flex:1 1 170px!important}
+.gs-2{grid-template-columns:minmax(0,1fr)!important}
+}</style>
+</head>
 <body>
 <header>
   <div class="wrap top">
