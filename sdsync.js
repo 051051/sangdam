@@ -17,20 +17,43 @@ window.sdSync={pull:pull,data:function(){try{return JSON.parse(localStorage.getI
 if(localStorage.getItem(K)&&!/clients\.html/.test(location.pathname))pull().then(function(r){if(r.ok&&r.changed&&!sessionStorage.getItem('sd_rl')){sessionStorage.setItem('sd_rl','1');location.reload();}});
 })();
 
-/* 📋 휴대폰에서 쓴 상담일지 → 고객DB: 새로 쓰거나 고친 일지를 보낼 목록에 넣고, 고객 화면(crm)이 암호로 잠가 보냄. 병력·진료사항과 주민번호 뒷자리는 보내지 않음 */
-(function(){if(window.nohuApp||!/^https?:/.test(location.protocol)||window.top!==window)return;var S='sd_jn_sent',J='sdcrm_jn';
-function rd(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}}function dg(v){return String(v||'').replace(/\D/g,'');}
+/* 📋 상담일지: 휴대폰 ↔ 컴퓨터를 똑같이 맞춤 (주민번호·진료사항·손글씨 포함, 삭제도).
+ * 휴대폰→컴퓨터는 컴퓨터만 여는 열쇠로, 컴퓨터→휴대폰은 이 휴대폰만 가진 열쇠로 잠금. 휴대폰 암호만으로는 열리지 않음 */
+(function(){if(window.nohuApp||!/^https?:/.test(location.protocol)||window.top!==window||!(window.crypto&&crypto.subtle))return;
+var SB=crypto.subtle,RND=function(a){return crypto.getRandomValues(a);};
+var te=new TextEncoder(),td=new TextDecoder(),EC={name:'ECDH',namedCurve:'P-256'};
+function b6(u){u=new Uint8Array(u);var s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);}function u8(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});}
+async function aes(raw){return SB.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);}
+async function seal(raw,bytes){var iv=RND(new Uint8Array(12));return {iv:b6(iv),ct:b6(await SB.encrypt({name:'AES-GCM',iv:iv},await aes(raw),bytes))};}
+async function unseal(raw,o){return new Uint8Array(await SB.decrypt({name:'AES-GCM',iv:u8(o.iv)},await aes(raw),u8(o.ct)));}
+async function ecKey(prv,pub){var bits=await SB.deriveBits({name:'ECDH',public:await SB.importKey('jwk',{kty:'EC',crv:'P-256',x:pub.x,y:pub.y},EC,false,[])},prv,256);return new Uint8Array(await SB.deriveBits({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:te.encode('sangdam-journal')},await SB.importKey('raw',bits,'HKDF',false,['deriveBits']),256));}
+var S='sd_jr_sent',busy=null,again=false,tried=false;
+function rd(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}}function wr(k,v){localStorage.setItem(k,JSON.stringify(v));}
 function say(t){var e=document.getElementById('sdJnT');if(!e){e=document.createElement('div');e.id='sdJnT';e.setAttribute('role','status');e.style.cssText='position:fixed;left:16px;right:16px;bottom:24px;z-index:9500;background:#e7ecf3;color:#0b111c;padding:13px 16px;border-radius:12px;font-size:16px;font-weight:700;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.4)';document.body.appendChild(e);}e.textContent=t;clearTimeout(e._t);e._t=setTimeout(function(){e.remove();},5000);}
-function frame(){var f=document.getElementById('sdJnF');if(f)return;f=document.createElement('iframe');f.id='sdJnF';f.src='crm/index.html#db';f.title='고객DB로 보내기';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:1px;height:1px;left:-9px;top:-9px;border:0;opacity:0;pointer-events:none';document.body.appendChild(f);}
-window.sdJn=function(tell){var m=rd('sd_journal',{}).clients||{},sent=rd(S,{}),out=rd(J,[]),ids=[],lim=new Date(Date.now()-365*864e5).toISOString().slice(0,10);
- Object.keys(m).forEach(function(i){var x=m[i],at=String(x&&x.savedAt||'');if(!x||!String(x.name||'').trim()||sent[i]===at||String(x.date||at).slice(0,10)<lim)return;
-  var k=function(f,n){return x[f]&&String(x[f]).trim()?String(x[f]).trim().slice(0,n):x[f+'Ink']?'(손글씨 — 휴대폰 상담일지에서 확인)':'';},body=k('body',1000),nx=k('next',300),id=('j'+i+Date.parse(at||0).toString(36)).replace(/\W/g,'').slice(0,40),b=dg(x.idno).slice(0,7);
-  out=out.filter(function(o){return !(o.j&&o.j.id===i);});
-  out.push({id:id,t:'new',n:String(x.name).trim().slice(0,30),tel:String(x.tel||'').slice(0,20),d:String(x.date||at).slice(0,10),memo:['[상담일지] '+(body||'작성'),nx?'다음 할 일: '+nx:''].filter(Boolean).join('\n').slice(0,1000),j:{id:i,savedAt:at,name:String(x.name).trim().slice(0,30),tel:String(x.tel||'').slice(0,20),carrier:String(x.carrier||'').slice(0,20),addr:String(x.addr||'').slice(0,200),job:String(x.job||'').slice(0,60),idno:b.length===7?b:'',date:String(x.date||'').slice(0,10),body:body,next:nx}});sent[i]=at;ids.push(id);});
- if(!ids.length)return;try{localStorage.setItem(J,JSON.stringify(out));localStorage.setItem(S,JSON.stringify(sent));}catch(e){return;}
- var ready=localStorage.getItem('sdcrm_data')&&(localStorage.getItem('sdcrm_pass')||localStorage.getItem('sd_sync_pass'));
- if(!ready){if(tell)say('저장했습니다. 첫 화면의 「고객DB」를 한 번 열면 고객DB로 보냅니다');return;}
- frame();if(!tell)return;var n=0,t=setInterval(function(){var q=rd('sdcrm_queue',[]),ok=ids.every(function(i){return q.some(function(x){return x.id===i&&x.sent;});});if(ok||++n>25){clearInterval(t);say(ok?'상담일지를 고객DB로 보냈습니다':'저장했습니다. 인터넷이 연결되면 고객DB로 보냅니다');}},800);};
-function go(){sdJn(false);if(rd(J,[]).length&&localStorage.getItem('sdcrm_data'))frame();}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,1500);});else setTimeout(go,1500);window.addEventListener('online',go);
+function refresh(){return new Promise(function(ok){var f=document.createElement('iframe');f.src='crm/index.html#db';f.title='연동';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:1px;height:1px;left:-9px;top:-9px;border:0;opacity:0;pointer-events:none';document.body.appendChild(f);setTimeout(function(){f.remove();ok();},8000);});}
+function dk(){var d=rd('sd_jr_dk',null);if(!d){d={id:'p'+b6(RND(new Uint8Array(9))).replace(/\W/g,'').slice(0,10),k:b6(RND(new Uint8Array(32)))};wr('sd_jr_dk',d);}return d;}
+function api(G,m,f,body){return fetch('https://api.github.com/repos/'+G.repo+'/contents/'+G.path+f+(m==='GET'?'?ref=main&t='+Date.now():''),{method:m,cache:'no-store',headers:{Authorization:'Bearer '+G.token,'X-GitHub-Api-Version':'2022-11-28',Accept:m==='GET'?'application/vnd.github.raw+json':'application/vnd.github+json'},body:body?JSON.stringify(body):undefined});}
+async function run(tell){var c=rd('sdcrm_data',null);
+ if(!c||!c.gh){if(tell)say('저장했습니다. 첫 화면의 「고객DB」를 한 번 열면 컴퓨터와 맞춥니다');return;}
+ if(!c.pk&&!tried){tried=true;await refresh();c=rd('sdcrm_data',c);}
+ var pk=c.pk||rd('sd_jr_pk',null);if(!pk){if(tell)say('저장했습니다. 컴퓨터가 새 버전으로 켜지면 보냅니다');return;}if(c.pk)wr('sd_jr_pk',c.pk);
+ var D=dk(),J=rd('sd_journal',null)||{clients:{},deleted:{}},sent=rd(S,{}),mark=function(at){return at+'|'+pk.id;},hello=true,ch=false;J.clients=J.clients||{};J.deleted=J.deleted||{};
+ var r=await api(c.gh,'GET','jn.enc');if(r.ok){var o=await r.json();if(o.k===pk.id&&o.w&&o.w[D.id]){hello=false;var b=JSON.parse(td.decode(await unseal(await unseal(u8(D.k),o.w[D.id]),o)));J=rd('sd_journal',null)||J;J.clients=J.clients||{};J.deleted=J.deleted||{};
+   Object.keys(b.deleted||{}).forEach(function(i){var t=String(b.deleted[i]);if(t>String(J.deleted[i]||'')){J.deleted[i]=t;ch=true;}if(t>=String(J.deleted[i]||''))sent['D'+i]=mark(t);if(J.clients[i]&&String(J.clients[i].savedAt||'')<=t){delete J.clients[i];ch=true;}});
+   Object.keys(b.clients||{}).forEach(function(i){var x=b.clients[i],a=String(x.savedAt||''),y=J.clients[i];if(J.deleted[i]&&String(J.deleted[i])>=a)return;if(!y||String(y.savedAt||'')<a){x.id=i;J.clients[i]=x;ch=true;y=x;}if(String(y.savedAt||'')===a)sent[i]=mark(a);});
+   if(ch)wr('sd_journal',J);}}
+ else if(r.status!==404)throw new Error('net');
+ var lim=new Date(Date.now()-365*864e5).toISOString().slice(0,10),L=[],del={},m={};
+ Object.keys(J.clients).forEach(function(i){var x=J.clients[i],a=String(x&&x.savedAt||'');if(x&&String(x.name||'').trim()&&sent[i]!==mark(a)&&String(x.date||a).slice(0,10)>=lim){L.push(Object.assign({},x,{id:i}));m[i]=mark(a);}});
+ Object.keys(J.deleted).forEach(function(i){var t=String(J.deleted[i]);if(sent['D'+i]!==mark(t)){del[i]=t;m['D'+i]=mark(t);}});
+ var hk=rd('sd_jr_hi',{});if(hello&&hk.k===pk.id&&Date.now()-hk.t<9e5)hello=false;
+ if(hello||L.length||Object.keys(del).length){var parts=[[]],sz=0;L.forEach(function(x){var n=JSON.stringify(x).length;if(sz&&sz+n>2e6){parts.push([]);sz=0;}parts[parts.length-1].push(x);sz+=n;});
+  for(var p=0;p<parts.length;p++){var ek=await SB.generateKey(EC,true,['deriveBits']),ep=await SB.exportKey('jwk',ek.publicKey),q=await seal(await ecKey(ek.privateKey,pk),te.encode(JSON.stringify({dk:D,list:parts[p],del:p?{}:del})));q.v=2;q.k=pk.id;q.e={x:ep.x,y:ep.y};
+   var w=await api(c.gh,'PUT','inbox/jr'+Date.now().toString(36)+b6(RND(new Uint8Array(6))).replace(/\W/g,'')+'.enc',{message:'휴대폰 상담일지 (암호화됨)',branch:'main',content:btoa(JSON.stringify(q))});if(!w.ok)throw new Error('put');
+   parts[p].forEach(function(x){sent[x.id]=m[x.id];});if(!p)Object.keys(del).forEach(function(i){sent['D'+i]=m['D'+i];});wr(S,sent);wr('sd_jr_hi',{k:pk.id,t:Date.now()});}
+  if(tell)say('상담일지를 컴퓨터로 보냈습니다');}
+ else{wr(S,sent);if(tell)say('상담일지를 저장했습니다');}}
+window.sdJn=function(tell){if(busy){again=again||(tell?2:1);return busy;}busy=run(tell).catch(function(e){console.warn('상담일지 맞추기',e);if(tell)say('저장했습니다. 인터넷이 연결되면 컴퓨터로 보냅니다');}).then(function(){busy=null;if(again){var t=again===2;again=false;return sdJn(t);}});return busy;};
+function go(){if(document.visibilityState==='visible')sdJn(false);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,1500);});else setTimeout(go,1500);window.addEventListener('online',go);document.addEventListener('visibilitychange',go);setInterval(go,60000);
 })();
