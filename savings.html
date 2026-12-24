@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>저축상품 정렬판</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; worker-src 'self'">
 <script src="lib/html2canvas.min.js"></script>
 <script src="lib/jspdf.umd.min.js"></script>
 <style>
@@ -957,7 +957,7 @@ async function save(kind,rec){rec.savedAt=new Date().toISOString();if(!rec.id)re
  if(db){var c=Object.assign({},rec);delete c.id;await to(db.collection(K[kind].col).doc(id).set(c),10000);return id;}
  var m=lget(kind);m.clients[id]=rec;if(m.deleted[id])delete m.deleted[id];lset(kind,m);sync(kind);if(kind==='journal'&&window.sdJn)sdJn(true);return id;}
 async function del(kind,id){var db=await DB();if(db){await to(db.collection(K[kind].col).doc(id).delete(),10000);return;}
- var m=lget(kind);delete m.clients[id];m.deleted[id]=new Date().toISOString();lset(kind,m);sync(kind);}
+ var m=lget(kind);delete m.clients[id];m.deleted[id]=new Date().toISOString();lset(kind,m);sync(kind);if(kind==='journal'&&window.sdJn)sdJn(true);}
 async function getRec(kind,id){var L=await list(kind);for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null;}
 // ---------------- 화면 ----------------
 var css=document.createElement('style');css.id='sdfcss';css.textContent=[
@@ -1097,10 +1097,11 @@ async function showList(kind){cur.kind=kind;tabs('list');$('sdfT').textContent='
   var JX=RT?J.filter(function(x){return idDig(x.idno).length>7&&RT.expired(x);}):[];
   var jbar=JX.length?'<div class="sdr-bar" style="border-color:#c0392b"><span>🔒 주민등록번호 뒷자리가 저장된 지 1년 지난 상담일지 <b>'+JX.length+'건</b> — 자동으로 지우지 않습니다.</span> <button class="sdf-btn" id="sdfIdClr" style="padding:4px 10px">뒷자리 지우기 (생년월일·성별만 남김)</button></div>':'';
   $('sdfL').innerHTML=jbar+(nx?RT.bar(nx,'기록'):'')+rows.map(function(r){var x=r[1],j=r[0]==='journal';var sm=j?((x.body||x.next||'').replace(/\s+/g,' ').slice(0,60)||(x.bodyInk||x.nextInk?'(손글씨)':'')):((x.agree||[]).filter(function(v){return v==='yes';}).length+'/4 동의'+(x.sign?' · 서명 있음':' · 서명 없음'));
-   return '<div class="sdf-row"><span class="k" style="background:'+(j?'#3a6fc0':'#b8873b')+'">'+(j?'상담일지':'동의서')+'</span><span class="n">'+H(x.name)+(RT&&RT.expired(x)?RT.CHIP:'')+(j&&idDig(x.idno).length>7?' <span title="주민등록번호 전체 저장됨" style="font-size:11px">🔒</span>':'')+'</span><span class="d">'+fdate(x.date)+'</span><span class="sm">'+H(sm)+'</span><span class="lk">'+calcLinks(x.name)+'</span><button class="sdf-btn" data-o="'+r[0]+'|'+x.id+'" style="padding:5px 10px">열기</button></div>';}).join('');
+   return '<div class="sdf-row"><span class="k" style="background:'+(j?'#3a6fc0':'#b8873b')+'">'+(j?'상담일지':'동의서')+'</span><span class="n">'+H(x.name)+(RT&&RT.expired(x)?RT.CHIP:'')+(j&&idDig(x.idno).length>6?' <button type="button" class="sdf-btn" data-idv="'+H(idDig(x.idno))+'" title="누르면 주민등록번호가 보입니다" style="padding:3px 8px;font-size:12.5px;font-weight:400">'+fmtId(x.idno)+'</button>':'')+'</span><span class="d">'+fdate(x.date)+'</span><span class="sm">'+H(sm)+'</span><span class="lk">'+calcLinks(x.name)+'</span><button class="sdf-btn" data-o="'+r[0]+'|'+x.id+'" style="padding:5px 10px">열기</button></div>';}).join('');
   if(RT)RT.wire($('sdfL'),'.sdf-row');
   var cb=$('sdfIdClr');if(cb)cb.onclick=async function(){if(!confirm('1년 지난 상담일지 '+JX.length+'건의 주민등록번호 뒷자리 6자리를 지울까요?\n생년월일과 성별(앞 7자리)은 남고, 지운 뒷자리는 되돌릴 수 없습니다.'))return;
    cb.disabled=true;cb.textContent='지우는 중…';try{for(var i=0;i<JX.length;i++){var x=Object.assign({},JX[i]);x.idno=idDig(x.idno).slice(0,7);x.idFull=false;await save('journal',x);}J=await list('journal');draw();msg('주민등록번호 뒷자리를 '+JX.length+'건 지웠습니다');}catch(e){cb.disabled=false;cb.textContent='다시 시도';msg('지우지 못했습니다: '+(e&&e.message||e));}};
+  $('sdfL').querySelectorAll('[data-idv]').forEach(function(b){b.onclick=function(){var o=b.dataset.on==='1';b.dataset.on=o?'':'1';b.textContent=fmtId(b.dataset.idv,!o);clearTimeout(b._t);if(!o)b._t=setTimeout(function(){b.dataset.on='';b.textContent=fmtId(b.dataset.idv);},20000);};});
   $('sdfL').querySelectorAll('[data-o]').forEach(function(b){b.onclick=function(){var p=b.dataset.o.split('|');var src=p[0]==='journal'?J:C;for(var i=0;i<src.length;i++)if(src[i].id===p[1]){showForm(p[0],src[i]);break;}};});}
  $('sdfQ').oninput=draw;draw();}
 function open(kind,id){ensureModal();mountBtns();M.classList.add('open');document.documentElement.style.overflow='hidden';
