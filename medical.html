@@ -1545,7 +1545,7 @@ async function list(kind){var db=await DB();
  var m=lget(kind);return Object.keys(m.clients).map(function(id){var x=m.clients[id];x.id=id;return x;}).sort(function(a,b){return String(b.savedAt)<String(a.savedAt)?-1:1;});}
 async function save(kind,rec){rec.savedAt=new Date().toISOString();if(!rec.id)rec.id=uid();var id=rec.id;var db=await DB();
  if(db){var c=Object.assign({},rec);delete c.id;await to(db.collection(K[kind].col).doc(id).set(c),10000);return id;}
- var m=lget(kind);m.clients[id]=rec;if(m.deleted[id])delete m.deleted[id];lset(kind,m);sync(kind);return id;}
+ var m=lget(kind);m.clients[id]=rec;if(m.deleted[id])delete m.deleted[id];lset(kind,m);sync(kind);if(kind==='journal'&&window.sdJn)sdJn(true);return id;}
 async function del(kind,id){var db=await DB();if(db){await to(db.collection(K[kind].col).doc(id).delete(),10000);return;}
  var m=lget(kind);delete m.clients[id];m.deleted[id]=new Date().toISOString();lset(kind,m);sync(kind);}
 async function getRec(kind,id){var L=await list(kind);for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null;}
