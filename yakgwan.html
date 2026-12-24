@@ -759,9 +759,9 @@ async function list(kind){var db=await DB();
  var m=lget(kind);return Object.keys(m.clients).map(function(id){var x=m.clients[id];x.id=id;return x;}).sort(function(a,b){return String(b.savedAt)<String(a.savedAt)?-1:1;});}
 async function save(kind,rec){rec.savedAt=new Date().toISOString();if(!rec.id)rec.id=uid();var id=rec.id;var db=await DB();
  if(db){var c=Object.assign({},rec);delete c.id;await to(db.collection(K[kind].col).doc(id).set(c),10000);return id;}
- var m=lget(kind);m.clients[id]=rec;if(m.deleted[id])delete m.deleted[id];lset(kind,m);sync(kind);if(kind==='journal'&&window.sdJn)sdJn(true);return id;}
+ var m=lget(kind);m.clients[id]=rec;if(m.deleted[id])delete m.deleted[id];lset(kind,m);sync(kind);if(kind!=='docs'&&window.sdJn)sdJn(true);return id;}
 async function del(kind,id){var db=await DB();if(db){await to(db.collection(K[kind].col).doc(id).delete(),10000);return;}
- var m=lget(kind);delete m.clients[id];m.deleted[id]=new Date().toISOString();lset(kind,m);sync(kind);if(kind==='journal'&&window.sdJn)sdJn(true);}
+ var m=lget(kind);delete m.clients[id];m.deleted[id]=new Date().toISOString();lset(kind,m);sync(kind);if(kind!=='docs'&&window.sdJn)sdJn(true);}
 async function getRec(kind,id){var L=await list(kind);for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null;}
 // ---------------- 화면 ----------------
 var css=document.createElement('style');css.id='sdfcss';css.textContent=[
@@ -889,7 +889,7 @@ function wireInk(B,r){INK={};INKF.forEach(function(f){var w=B.querySelector('[da
 function calcLinks(name){if(!name)return '';var out=[];CALC.forEach(function(c){var cl=rdj(c[4])||{};Object.keys(cl).forEach(function(id){var x=cl[id];if(x&&x.name&&x.name.trim()===name)out.push('<a href="'+c[1]+'#load='+encodeURIComponent(id)+'" style="color:'+c[3]+'">'+(window.SDP?SDP.label(c[0],c[2]):c[2])+' '+(function(d){return isNaN(d)?'':(d.getMonth()+1)+'/'+d.getDate();})(new Date(x.savedAt))+'</a>');});});return out.join('');}
 async function showList(kind){cur.kind=kind;tabs('list');$('sdfT').textContent='상담일지 · 동의서 목록';var B=$('sdfB');
  B.innerHTML='<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><input id="sdfQ" placeholder="고객 이름 검색" style="flex:1 1 200px"><span class="sdf-seg" id="sdfK"><button data-v="all" class="on">전체</button><button data-v="journal">상담일지</button><button data-v="consent">동의서</button></span></div><div class="sdf-ls" id="sdfL"><div class="sdf-e">불러오는 중…</div></div>';
- $('sdfF').innerHTML='<span class="sdf-msg" id="sdfMsg">'+(APP?'원드라이브·구글드라이브와 자동으로 맞춥니다.':'이 계산기 화면에서 저장한 기록입니다.')+'</span><button class="sdf-btn" id="sdfNJ">+ 상담일지</button><button class="sdf-btn" id="sdfNC">+ 동의서</button>';
+ $('sdfF').innerHTML='<span class="sdf-msg" id="sdfMsg">'+(APP?'원드라이브·구글드라이브와 자동으로 맞춥니다.':(window.sdJnState?sdJnState():'이 휴대폰에서 저장한 기록입니다.'))+'</span><button class="sdf-btn" id="sdfNJ">+ 상담일지</button><button class="sdf-btn" id="sdfNC">+ 동의서</button>';
  $('sdfNJ').onclick=function(){showForm('journal',null);};$('sdfNC').onclick=function(){showForm('consent',null);};
  var fk='all';$('sdfK').querySelectorAll('button').forEach(function(b){b.onclick=function(){$('sdfK').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});fk=b.dataset.v;draw();};});
  if(APP){await Promise.all([sync('journal'),sync('consent')]);}
